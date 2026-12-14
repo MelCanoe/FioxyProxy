@@ -571,3 +571,198 @@ main {
 .duration-very-slow {
     color: #ef4444;
 }
+
+/* ===== Fuzzer ===== */
+
+.fuzzer-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 15px 20px;
+    gap: 12px;
+}
+
+.fuzzer-config {
+    display: flex;
+    gap: 15px;
+}
+
+.fuzzer-request,
+.fuzzer-payloads {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.fuzzer-request h3,
+.fuzzer-payloads h3 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #6a6a7a;
+    margin-bottom: 4px;
+}
+
+.fuzzer-url-bar {
+    display: flex;
+    gap: 8px;
+}
+
+.fuzzer-url-bar select {
+    background-color: #16161f;
+    border: 1px solid #2a2a3a;
+    color: #c8c8d0;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    outline: none;
+    cursor: pointer;
+}
+
+.fuzzer-url-bar input {
+    flex: 1;
+    background-color: #16161f;
+    border: 1px solid #2a2a3a;
+    color: #c8c8d0;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.fuzzer-url-bar input:focus {
+    border-color: #7c6ff7;
+}
+
+.fuzzer-url-bar input::placeholder {
+    color: #4a4a5a;
+}
+
+.fuzzer-container textarea {
+    width: 100%;
+    background-color: #14141e;
+    border: 1px solid #2a2a3a;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #a0a0b0;
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.2s;
+}
+
+.fuzzer-container textarea:focus {
+    border-color: #7c6ff7;
+}
+
+.fuzzer-container textarea::placeholder {
+    color: #3a3a4a;
+}
+
+.fuzzer-payloads textarea {
+    flex: 1;
+    min-height: 120px;
+}
+
+.fuzzer-hint {
+    font-size: 12px;
+    color: #555;
+    margin: 0;
+}
+
+.fuzzer-hint code {
+    background: #1a1a28;
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: #e74c3c;
+}
+
+.fuzzer-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.btn-start {
+    background-color: #1a2a1a;
+    color: #4ade80;
+    border: 1px solid #2a3a2a;
+    font-weight: 600;
+}
+
+.btn-start:hover {
+    background-color: #2a3a2a;
+}
+
+.btn-stop {
+    background-color: #2a1a1a;
+    color: #ef4444;
+    border: 1px solid #3a2020;
+}
+
+.btn-stop:hover {
+    background-color: #3a2020;
+}
+
+.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+#fuzzer-progress {
+    color: #6a6a7a;
+    font-size: 12px;
+}
+
+.fuzzer-results {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.fuzzer-results h3 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #6a6a7a;
+    margin-bottom: 8px;
+}
+
+#fuzzer-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+#fuzzer-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+#fuzzer-table th {
+    background-color: #14141e;
+    color: #8888a0;
+    font-weight: 600;
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid #2a2a3a;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+#fuzzer-table td {
+    padding: 6px 12px;
+    border-bottom: 1px solid #1a1a28;
+}
+
+#fuzzer-table td.error-cell {
+    color: #ef4444;
+    font-size: 11px;
+}

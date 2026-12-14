@@ -313,6 +313,75 @@ clearBtn.addEventListener('click', async () => {
 });
 
 
+// ===== Fuzzer =====
+
+let fuzzerCount = 0;
+
+document.getElementById('fuzzer-start').addEventListener('click', () => {
+    const method = document.getElementById('fuzzer-method').value;
+    const url = document.getElementById('fuzzer-url').value;
+    const headersText = document.getElementById('fuzzer-headers').value;
+    const body = document.getElementById('fuzzer-body').value;
+    const payloadText = document.getElementById('fuzzer-payload-list').value;
+
+    if (!url) return alert('URL is required');
+
+    const payloads = payloadText.split('\n').filter(p => p.trim() !== '');
+    if (payloads.length === 0) return alert('Add at least one payload');
+
+    const headers = parseHeadersText(headersText);
+
+    // Reset
+    fuzzerCount = 0;
+    document.getElementById('fuzzer-table-body').innerHTML = '';
+    document.getElementById('fuzzer-start').disabled = true;
+    document.getElementById('fuzzer-stop').disabled = false;
+    document.getElementById('fuzzer-progress').textContent = `0 / ${payloads.length}`;
+
+    fetch('/api/fuzzer/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ method, url, headers, body: body || null, payloads })
+    });
+});
+
+document.getElementById('fuzzer-stop').addEventListener('click', () => {
+    fetch('/api/fuzzer/stop', { method: 'POST' });
+    document.getElementById('fuzzer-start').disabled = false;
+    document.getElementById('fuzzer-stop').disabled = true;
+    document.getElementById('fuzzer-progress').textContent += ' (stopped)';
+});
+
+socket.on('fuzzer_result', (result) => {
+    fuzzerCount++;
+    const tbody = document.getElementById('fuzzer-table-body');
+    const row = document.createElement('tr');
+
+    const statusClass = result.status_code
+        ? (result.status_code < 300 ? 'status-2xx' : result.status_code < 400 ? 'status-3xx' : result.status_code < 500 ? 'status-4xx' : 'status-5xx')
+        : '';
+
+    row.innerHTML = `
+        <td>${result.index}</td>
+        <td>${escapeHtml(result.payload)}</td>
+        <td><span class="status-code ${statusClass}">${result.status_code ?? '-'}</span></td>
+        <td>${result.length}</td>
+        <td>${result.duration}s</td>
+        <td class="error-cell">${result.error ? escapeHtml(result.error) : ''}</td>
+    `;
+    tbody.appendChild(row);
+
+    const total = document.getElementById('fuzzer-progress').textContent.split('/')[1]?.trim();
+    document.getElementById('fuzzer-progress').textContent = `${fuzzerCount} / ${total}`;
+
+    if (fuzzerCount >= parseInt(total)) {
+        document.getElementById('fuzzer-start').disabled = false;
+        document.getElementById('fuzzer-stop').disabled = true;
+        document.getElementById('fuzzer-progress').textContent += ' (done)';
+    }
+});
+
+
 // ===== Init =====
 
 loadHistory();

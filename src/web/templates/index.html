@@ -147,10 +147,52 @@
             </div>
         </section>
 
-        <!-- Fuzzer Tab (placeholder) -->
+        <!-- Fuzzer Tab -->
         <section class="tab-content" id="tab-fuzzer">
-            <div class="placeholder-tab">
-                <p>Fuzzer module - Coming soon</p>
+            <div class="fuzzer-container">
+                <div class="fuzzer-config">
+                    <div class="fuzzer-request">
+                        <h3>Request Configuration</h3>
+                        <div class="fuzzer-url-bar">
+                            <select id="fuzzer-method">
+                                <option>GET</option>
+                                <option>POST</option>
+                                <option>PUT</option>
+                                <option>DELETE</option>
+                                <option>PATCH</option>
+                            </select>
+                            <input type="text" id="fuzzer-url" placeholder="https://target.com/login?user=$">
+                        </div>
+                        <textarea id="fuzzer-headers" rows="4" placeholder="Header: value&#10;Cookie: session=$"></textarea>
+                        <textarea id="fuzzer-body" rows="4" placeholder='{"username": "$", "password": "test"}'></textarea>
+                    </div>
+                    <div class="fuzzer-payloads">
+                        <h3>Payloads</h3>
+                        <textarea id="fuzzer-payload-list" rows="10" placeholder="admin&#10;root&#10;test&#10;' OR 1=1--&#10;..."></textarea>
+                        <p class="fuzzer-hint">One payload per line. Use <code>$</code> in URL/headers/body to mark injection points.</p>
+                    </div>
+                </div>
+                <div class="fuzzer-controls">
+                    <button id="fuzzer-start" class="btn btn-start">Start Fuzzer</button>
+                    <button id="fuzzer-stop" class="btn btn-stop" disabled>Stop</button>
+                    <span id="fuzzer-progress"></span>
+                </div>
+                <div class="fuzzer-results">
+                    <h3>Results</h3>
+                    <table id="fuzzer-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Payload</th>
+                                <th>Status</th>
+                                <th>Length</th>
+                                <th>Duration</th>
+                                <th>Error</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fuzzer-table-body"></tbody>
+                    </table>
+                </div>
             </div>
         </section>
     </main>
