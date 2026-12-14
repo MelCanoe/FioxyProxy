@@ -891,3 +891,21 @@ function showRepeaterResponse(result) {
 
 Demande : Fais moi la page html de l'onglet Fuzzer et branche le avec mon code et mes endpoints API.
 Gardé : Modification du fichier index.html, du fichier style.css et du fichier app.js -> Fonctionnel
+
+## Claude 14/12
+
+Demande : Tu peux m'aider à comprendre comment je pourrais faire l'intercept sur le Proxy.
+Gardé :
+
+Il faut ajouter la logique d'intercept dans le fichier du Proxy -> "/proxy/engine.py".
+Trois méthodes de l'objet HTTPFlow :
+- flow.intercept() -> Evite que la requête parte directement au serveur et donc permet de l'intercepter pour modifier ses attributs
+- flow.resume() -> Permet de forward
+- flow.kill() -> Permet de drop
+Stocker les flows dans un dictionnaire par leur ID
+Créer une méthode dans WebApp pour attribuer l'instance du proxy directement au code de WebApp, pour par la suite pouvoir appeler les méthodes du proxy pour forward et drop les paquets lors d'une requête sur l'API.
+
+## Claude 14/12
+
+Demande : Attaquons le frontend pour l'onglet intercept je viens de finir le code. Tu peux donc me faire une page html css js branchée à mon code ? Tout fonctionne par le biai d'endpoints, comme pour les autres modules.
+Gardé : Modification du fichier index.html, du fichier style.css et du fichier app.js -> Fonctionnel

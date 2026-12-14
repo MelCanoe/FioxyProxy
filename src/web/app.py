@@ -15,6 +15,7 @@ class WebApp:
         self.db = db
         self.repeater = Repeater()
         self.fuzzer = Fuzzer()
+        self.proxy = None
         self.host = host
         self.port = port
         self.app = Flask(__name__)
@@ -77,8 +78,50 @@ class WebApp:
             self.fuzzer.stop()
             return jsonify({"status": "stopped"})
 
+        @self.app.route("/api/intercept/toggle", methods=["POST"])
+        def intercept_toggle():
+            self.proxy.toggle_interception()
+            if self.proxy.intercept_enabled:
+                return jsonify({"status": "enabled"})
+            else:
+                return jsonify({"status": "disabled"})
+
+        @self.app.route("/api/intercept/forward", methods=["POST"])
+        def forward_flow():
+            data = request.get_json()
+            flowId = data["flow_id"]
+            modifications = data.get("modifications")
+            success = self.proxy.forward_flow(flowId, modifications)
+            if success:
+                return jsonify({"status": "forwarded"})
+            return jsonify({"status": "failed"})
+
+        @self.app.route("/api/intercept/drop", methods=["POST"])
+        def drop_flow():
+            data = request.get_json()
+            flowId = data["flow_id"]
+            success = self.proxy.drop_flow(flowId)
+            if success:
+                return jsonify({"status": "dropped"})
+            return jsonify({"status": "failed"})
+
     def emit_new_request(self, data):
         self.socketio.emit('new_request', data)
+
+    def emit_intercept(self, flowId, flow):
+        data = {
+            "flow_id": flowId,
+            "method": flow.request.method,
+            "url": flow.request.pretty_url,
+            "headers": dict(flow.request.headers),
+            "body": flow.request.get_content().decode(
+                'utf-8', errors="replace"
+            )
+        }
+        self.socketio.emit("intercepted_request", data)
+
+    def set_proxy(self, proxyAddon):
+        self.proxy = proxyAddon
 
     def run(self):
         print(f'[*] Web interface started on {self.host}:{self.port}')

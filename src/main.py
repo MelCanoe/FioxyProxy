@@ -20,7 +20,10 @@ async def start_proxy(
 ) -> None:
     proxyOptions = Options(listen_host=host, listen_port=port)
     proxy = DumpMaster(proxyOptions)
-    proxy.addons.add(ProxyAddon(db, webApp))
+    proxyAddons = ProxyAddon(db, webApp)
+
+    proxy.addons.add(proxyAddons)
+    webApp.set_proxy(proxyAddons)
 
     print(f'[+] Proxy started on {host}:{port}')
     await proxy.run()

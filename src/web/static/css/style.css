@@ -766,3 +766,174 @@ main {
     color: #ef4444;
     font-size: 11px;
 }
+
+/* ===== Intercept ===== */
+
+.intercept-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 15px 20px;
+    gap: 12px;
+}
+
+.intercept-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-shrink: 0;
+}
+
+.btn-intercept-off {
+    background-color: #1a1a28;
+    color: #6a6a7a;
+    border: 1px solid #2a2a3a;
+    font-weight: 600;
+    padding: 10px 24px;
+    font-size: 13px;
+}
+
+.btn-intercept-off:hover {
+    background-color: #2a2a3a;
+}
+
+.btn-intercept-on {
+    background-color: #1a2a1a;
+    color: #4ade80;
+    border: 1px solid #2a4a2a;
+    font-weight: 600;
+    padding: 10px 24px;
+    font-size: 13px;
+    animation: pulse-glow 2s infinite;
+}
+
+.btn-intercept-on:hover {
+    background-color: #2a3a2a;
+}
+
+@keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 5px rgba(74, 222, 128, 0.2); }
+    50% { box-shadow: 0 0 15px rgba(74, 222, 128, 0.4); }
+}
+
+.intercept-queue {
+    color: #6a6a7a;
+    font-size: 12px;
+}
+
+.intercept-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    color: #4a4a5a;
+    font-size: 14px;
+}
+
+.intercept-view {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 12px;
+}
+
+.intercept-request-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+}
+
+.intercept-url-bar {
+    display: flex;
+    gap: 8px;
+}
+
+.intercept-url-bar select {
+    background-color: #16161f;
+    border: 1px solid #2a2a3a;
+    color: #c8c8d0;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    outline: none;
+    cursor: pointer;
+}
+
+.intercept-url-bar input {
+    flex: 1;
+    background-color: #16161f;
+    border: 1px solid #2a2a3a;
+    color: #c8c8d0;
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.intercept-url-bar input:focus {
+    border-color: #7c6ff7;
+}
+
+.intercept-section h3 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #6a6a7a;
+    margin-bottom: 6px;
+}
+
+.intercept-section textarea {
+    width: 100%;
+    background-color: #14141e;
+    border: 1px solid #2a2a3a;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #a0a0b0;
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.2s;
+}
+
+.intercept-section textarea:focus {
+    border-color: #7c6ff7;
+}
+
+.intercept-actions {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.btn-forward {
+    background-color: #1a2a1a;
+    color: #4ade80;
+    border: 1px solid #2a3a2a;
+    font-weight: 600;
+    padding: 10px 30px;
+    font-size: 13px;
+}
+
+.btn-forward:hover {
+    background-color: #2a3a2a;
+}
+
+.btn-drop {
+    background-color: #2a1a1a;
+    color: #ef4444;
+    border: 1px solid #3a2020;
+    font-weight: 600;
+    padding: 10px 30px;
+    font-size: 13px;
+}
+
+.btn-drop:hover {
+    background-color: #3a2020;
+}

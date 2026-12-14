@@ -313,6 +313,116 @@ clearBtn.addEventListener('click', async () => {
 });
 
 
+// ===== Intercept =====
+
+let interceptEnabled = false;
+let interceptQueue = [];
+let currentInterceptFlow = null;
+
+document.getElementById('intercept-toggle').addEventListener('click', () => {
+    fetch('/api/intercept/toggle', { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+            interceptEnabled = data.status === 'enabled';
+            const btn = document.getElementById('intercept-toggle');
+            if (interceptEnabled) {
+                btn.textContent = 'Intercept is ON';
+                btn.className = 'btn btn-intercept-on';
+            } else {
+                btn.textContent = 'Intercept is OFF';
+                btn.className = 'btn btn-intercept-off';
+                // Clear queue
+                interceptQueue = [];
+                currentInterceptFlow = null;
+                document.getElementById('intercept-view').style.display = 'none';
+                document.getElementById('intercept-empty').style.display = 'flex';
+                document.getElementById('intercept-queue').textContent = '';
+            }
+        });
+});
+
+socket.on('intercepted_request', (data) => {
+    interceptQueue.push(data);
+    updateInterceptQueue();
+    if (!currentInterceptFlow) {
+        showNextIntercept();
+    }
+});
+
+function updateInterceptQueue() {
+    const el = document.getElementById('intercept-queue');
+    if (interceptQueue.length > 0 || currentInterceptFlow) {
+        const total = interceptQueue.length + (currentInterceptFlow ? 1 : 0);
+        el.textContent = `${total} request${total > 1 ? 's' : ''} in queue`;
+    } else {
+        el.textContent = '';
+    }
+}
+
+function showNextIntercept() {
+    if (interceptQueue.length === 0) {
+        currentInterceptFlow = null;
+        document.getElementById('intercept-view').style.display = 'none';
+        document.getElementById('intercept-empty').style.display = 'flex';
+        document.getElementById('intercept-empty').querySelector('p').textContent = 'Waiting for requests...';
+        updateInterceptQueue();
+        return;
+    }
+
+    currentInterceptFlow = interceptQueue.shift();
+    document.getElementById('intercept-empty').style.display = 'none';
+    document.getElementById('intercept-view').style.display = 'flex';
+
+    document.getElementById('intercept-method').value = currentInterceptFlow.method;
+    document.getElementById('intercept-url').value = currentInterceptFlow.url;
+    document.getElementById('intercept-headers').value = Object.entries(currentInterceptFlow.headers)
+        .map(([k, v]) => `${k}: ${v}`).join('\n');
+    document.getElementById('intercept-body').value = currentInterceptFlow.body || '';
+
+    updateInterceptQueue();
+}
+
+document.getElementById('intercept-forward').addEventListener('click', () => {
+    if (!currentInterceptFlow) return;
+
+    const method = document.getElementById('intercept-method').value;
+    const url = document.getElementById('intercept-url').value;
+    const headersText = document.getElementById('intercept-headers').value;
+    const body = document.getElementById('intercept-body').value;
+    const headers = parseHeadersText(headersText);
+
+    const modifications = {
+        method: method,
+        url: url,
+        headers: headers,
+        body: body
+    };
+
+    fetch('/api/intercept/forward', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            flow_id: currentInterceptFlow.flow_id,
+            modifications: modifications
+        })
+    });
+
+    showNextIntercept();
+});
+
+document.getElementById('intercept-drop').addEventListener('click', () => {
+    if (!currentInterceptFlow) return;
+
+    fetch('/api/intercept/drop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ flow_id: currentInterceptFlow.flow_id })
+    });
+
+    showNextIntercept();
+});
+
+
 // ===== Fuzzer =====
 
 let fuzzerCount = 0;

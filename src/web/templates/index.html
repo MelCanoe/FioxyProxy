@@ -83,10 +83,46 @@
             </div>
         </section>
 
-        <!-- Intercept Tab (placeholder) -->
+        <!-- Intercept Tab -->
         <section class="tab-content" id="tab-intercept">
-            <div class="placeholder-tab">
-                <p>Intercept module - Coming soon</p>
+            <div class="intercept-container">
+                <div class="intercept-toolbar">
+                    <button id="intercept-toggle" class="btn btn-intercept-off">Intercept is OFF</button>
+                    <span id="intercept-queue" class="intercept-queue"></span>
+                </div>
+
+                <div class="intercept-empty" id="intercept-empty">
+                    <p>Enable intercept to catch requests</p>
+                </div>
+
+                <div class="intercept-view" id="intercept-view" style="display: none;">
+                    <div class="intercept-request-info">
+                        <div class="intercept-url-bar">
+                            <select id="intercept-method">
+                                <option>GET</option>
+                                <option>POST</option>
+                                <option>PUT</option>
+                                <option>DELETE</option>
+                                <option>PATCH</option>
+                                <option>HEAD</option>
+                                <option>OPTIONS</option>
+                            </select>
+                            <input type="text" id="intercept-url" placeholder="URL">
+                        </div>
+                        <div class="intercept-section">
+                            <h3>Headers</h3>
+                            <textarea id="intercept-headers" rows="6"></textarea>
+                        </div>
+                        <div class="intercept-section">
+                            <h3>Body</h3>
+                            <textarea id="intercept-body" rows="6"></textarea>
+                        </div>
+                    </div>
+                    <div class="intercept-actions">
+                        <button id="intercept-forward" class="btn btn-forward">Forward</button>
+                        <button id="intercept-drop" class="btn btn-drop">Drop</button>
+                    </div>
+                </div>
             </div>
         </section>
 
