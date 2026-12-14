@@ -828,3 +828,61 @@ clearBtn.addEventListener('click', async () => {
 
 loadHistory();
 ```
+
+## Claude 14/12
+
+Demande : Aide moi à faire la page (onglet) du Repeater sur le serveur Web (html/css/js) et branche tout au code.
+Gardé : 3 fichiers -> index.html + style.css +
+
+```js
+
+document.getElementById('repeaterSendBtn').addEventListener('click', async () => {
+    const method = document.getElementById('repeaterMethod').value;
+    const url = document.getElementById('repeaterUrl').value;
+    const headersText = document.getElementById('repeaterHeaders').value;
+    const body = document.getElementById('repeaterBody').value;
+
+    if (!url) {
+        alert('Enter a URL');
+        return;
+    }
+
+    const sendBtn = document.getElementById('repeaterSendBtn');
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Sending...';
+
+    try {
+        const headers = parseHeadersText(headersText);
+
+        const response = await fetch('/api/repeater', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ method, url, headers, body: body || null }),
+        });
+
+        const result = await response.json();
+        showRepeaterResponse(result);
+    } catch (err) {
+        console.error('Repeater error:', err);
+        alert('Error sending request: ' + err.message);
+    } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Send';
+    }
+});
+
+function showRepeaterResponse(result) {
+    document.getElementById('repeaterResponsePlaceholder').style.display = 'none';
+    document.getElementById('repeaterResponseContent').style.display = 'block';
+
+    const infoEl = document.getElementById('repeaterResponseInfo');
+    if (result.error) {
+        infoEl.innerHTML = `<span class="status-code status-5xx">Error: ${escapeHtml(result.error)}</span>`;
+    } else {
+        infoEl.innerHTML = `<span class="${getStatusClass(result.status_code)}">${result.status_code}</span> <span class="${getDurationClass(result.duration)}">${formatDuration(result.duration)}</span>`;
+    }
+
+    document.getElementById('repeaterResponseHeaders').textContent = formatHeaders(result.headers);
+    document.getElementById('repeaterResponseBody').textContent = formatBody(result.body);
+}
+```
