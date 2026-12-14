@@ -37,6 +37,16 @@ class Database:
         """)
         self.conn.commit()
 
+    def _serialize_row(self, row):
+        data = dict(row)
+        for key in ('request_body', 'response_body'):
+            if isinstance(data.get(key), bytes):
+                try:
+                    data[key] = data[key].decode("utf-8", errors="replace")
+                except Exception:
+                    data[key] = "(binary data)"
+        return data
+
     def save_flow(self, flowData: dict) -> int:
         cursor = self.conn.execute("""
             INSERT INTO requests
@@ -64,10 +74,10 @@ class Database:
         rows = self.conn.execute(
             "SELECT * FROM requests ORDER BY id DESC LIMIT ?", (limit,)
         ).fetchall()
-        return [dict(row) for row in rows]
+        return [self._serialize_row(row) for row in rows]
 
     def get_by_id(self, requestId: int):
         row = self.conn.execute(
             "SELECT * FROM requests WHERE id = ?", (requestId,)
         ).fetchone()
-        return dict(row) if row else None
+        return self._serialize_row(row) if row else None

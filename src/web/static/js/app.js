@@ -1,0 +1,231 @@
+// ===== State =====
+
+let allRequests = [];
+let selectedRequestId = null;
+
+
+// ===== DOM Elements =====
+
+const requestTableBody = document.getElementById('requestTableBody');
+const filterInput = document.getElementById('filterInput');
+const clearBtn = document.getElementById('clearBtn');
+const detailPanel = document.getElementById('detailPanel');
+const detailContent = document.getElementById('detailContent');
+const statusDot = document.getElementById('statusDot');
+const statusText = document.getElementById('statusText');
+
+
+// ===== Tab Navigation =====
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+    });
+});
+
+
+// ===== Detail Tabs =====
+
+document.querySelectorAll('.detail-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.detail-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.detail-section').forEach(s => s.classList.remove('active'));
+
+        tab.classList.add('active');
+        document.getElementById(`detail-${tab.dataset.detail}`).classList.add('active');
+    });
+});
+
+
+// ===== Formatting =====
+
+function getMethodClass(method) {
+    return `method method-${method}`;
+}
+
+function getStatusClass(statusCode) {
+    if (statusCode >= 200 && statusCode < 300) return 'status-code status-2xx';
+    if (statusCode >= 300 && statusCode < 400) return 'status-code status-3xx';
+    if (statusCode >= 400 && statusCode < 500) return 'status-code status-4xx';
+    if (statusCode >= 500) return 'status-code status-5xx';
+    return 'status-code';
+}
+
+function getDurationClass(duration) {
+    if (duration > 2) return 'duration duration-very-slow';
+    if (duration > 0.5) return 'duration duration-slow';
+    return 'duration';
+}
+
+function formatDuration(duration) {
+    if (duration === null || duration === undefined) return '-';
+    if (duration < 1) return `${Math.round(duration * 1000)}ms`;
+    return `${duration.toFixed(2)}s`;
+}
+
+function formatHeaders(headersJson) {
+    try {
+        const headers = JSON.parse(headersJson);
+        return Object.entries(headers)
+            .map(([key, value]) => `${key}: ${value}`)
+            .join('\n');
+    } catch {
+        return headersJson || '(empty)';
+    }
+}
+
+function formatBody(body) {
+    if (!body) return '(empty)';
+
+    // Try to parse and pretty-print JSON
+    try {
+        const parsed = JSON.parse(body);
+        return JSON.stringify(parsed, null, 2);
+    } catch {
+        return body;
+    }
+}
+
+
+// ===== Render Table =====
+
+function renderTable(requests) {
+    const filter = filterInput.value.toLowerCase();
+
+    const filtered = requests.filter(req => {
+        if (!filter) return true;
+        return (
+            req.method.toLowerCase().includes(filter) ||
+            req.url.toLowerCase().includes(filter) ||
+            req.host.toLowerCase().includes(filter) ||
+            String(req.status_code).includes(filter)
+        );
+    });
+
+    requestTableBody.innerHTML = filtered.map(req => `
+        <tr data-id="${req.id}" class="${req.id === selectedRequestId ? 'selected' : ''}"
+            onclick="selectRequest(${req.id})">
+            <td>${req.id}</td>
+            <td><span class="${getMethodClass(req.method)}">${req.method}</span></td>
+            <td>${escapeHtml(req.host)}</td>
+            <td title="${escapeHtml(req.path)}">${escapeHtml(truncate(req.path, 60))}</td>
+            <td><span class="${getStatusClass(req.status_code)}">${req.status_code || '-'}</span></td>
+            <td><span class="${getDurationClass(req.duration)}">${formatDuration(req.duration)}</span></td>
+        </tr>
+    `).join('');
+}
+
+function truncate(str, maxLength) {
+    if (!str) return '';
+    return str.length > maxLength ? str.substring(0, maxLength) + '...' : str;
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+
+// ===== Select Request =====
+
+async function selectRequest(requestId) {
+    selectedRequestId = requestId;
+
+    // Highlight selected row
+    document.querySelectorAll('#requestTableBody tr').forEach(tr => {
+        tr.classList.toggle('selected', Number(tr.dataset.id) === requestId);
+    });
+
+    // Fetch detail
+    try {
+        const response = await fetch(`/api/requests/${requestId}`);
+        const data = await response.json();
+        showDetail(data);
+    } catch (err) {
+        console.error('Error fetching request detail:', err);
+    }
+}
+
+function showDetail(data) {
+    document.querySelector('.detail-placeholder').style.display = 'none';
+    detailContent.style.display = 'block';
+
+    // Request tab
+    document.getElementById('detailUrl').textContent = `${data.method} ${data.url}`;
+    document.getElementById('requestHeaders').textContent = formatHeaders(data.request_headers);
+    document.getElementById('requestBody').textContent = formatBody(data.request_body);
+
+    // Response tab
+    const statusEl = document.getElementById('detailStatus');
+    statusEl.innerHTML = `<span class="${getStatusClass(data.status_code)}">${data.status_code}</span> - ${formatDuration(data.duration)}`;
+    document.getElementById('responseHeaders').textContent = formatHeaders(data.response_headers);
+    document.getElementById('responseBody').textContent = formatBody(data.response_body);
+}
+
+
+// ===== Load History =====
+
+async function loadHistory() {
+    try {
+        const response = await fetch('/api/requests');
+        allRequests = await response.json();
+        renderTable(allRequests);
+    } catch (err) {
+        console.error('Error loading history:', err);
+    }
+}
+
+
+// ===== WebSocket (real-time) =====
+
+const socket = io();
+
+socket.on('connect', () => {
+    statusDot.classList.remove('disconnected');
+    statusText.textContent = 'Connected';
+});
+
+socket.on('disconnect', () => {
+    statusDot.classList.add('disconnected');
+    statusText.textContent = 'Disconnected';
+});
+
+socket.on('new_request', (data) => {
+    allRequests.unshift(data);
+    renderTable(allRequests);
+});
+
+
+// ===== Filter =====
+
+filterInput.addEventListener('input', () => {
+    renderTable(allRequests);
+});
+
+
+// ===== Clear =====
+
+clearBtn.addEventListener('click', async () => {
+    if (!confirm('Clear all history?')) return;
+    try {
+        await fetch('/api/requests/clear', { method: 'POST' });
+        allRequests = [];
+        selectedRequestId = null;
+        renderTable(allRequests);
+        document.querySelector('.detail-placeholder').style.display = 'flex';
+        detailContent.style.display = 'none';
+    } catch (err) {
+        console.error('Error clearing history:', err);
+    }
+});
+
+
+// ===== Init =====
+
+loadHistory();

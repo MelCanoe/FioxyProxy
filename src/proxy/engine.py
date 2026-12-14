@@ -9,8 +9,9 @@ from storage.database import Database
 # ===== Classes =====
 
 class ProxyAddon:
-    def __init__(self, db: Database) -> None:
+    def __init__(self, db: Database, webApp) -> None:
         self.db = db
+        self.webApp = webApp
 
     def request(self, flow: http.HTTPFlow) -> None:
         flow.metadata["start_time"] = time.time()
@@ -35,5 +36,9 @@ class ProxyAddon:
 
         requestId = self.db.save_flow(flowData)
         print(
-            f'[RESPONSE] {flow.response.status_code} {flow.request.pretty_url} : id #{requestId})'  # noqa
+            f'[RESPONSE] {flow.response.status_code} {flow.request.pretty_url} : id #{requestId}'  # noqa
         )
+
+        if self.webApp:
+            savedData = self.db.get_by_id(requestId)
+            self.webApp.emit_new_request(savedData)

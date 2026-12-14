@@ -1,21 +1,26 @@
 # ===== Imports =====
 
+import asyncio
+import threading
+
 from mitmproxy.options import Options
 from mitmproxy.tools.dump import DumpMaster
 
 from proxy.engine import ProxyAddon
 from storage.database import Database
+from web.app import WebApp
 
 
 # ===== Functions =====
 
-async def start_proxy(host: str = '127.0.0.1', port: int = 8080) -> None:
-    db = Database()
-    print('[*] Database initialized successfully.')
 
+async def start_proxy(
+        db, webApp=None,
+        host: str = '127.0.0.1', port: int = 8080
+) -> None:
     proxyOptions = Options(listen_host=host, listen_port=port)
     proxy = DumpMaster(proxyOptions)
-    proxy.addons.add(ProxyAddon(db))
+    proxy.addons.add(ProxyAddon(db, webApp))
 
     print(f'[+] Proxy started on {host}:{port}')
     await proxy.run()
@@ -24,5 +29,11 @@ async def start_proxy(host: str = '127.0.0.1', port: int = 8080) -> None:
 # ===== Execution =====
 
 if __name__ == '__main__':
-    import asyncio
-    asyncio.run(start_proxy())
+    db = Database()
+    print('[*] Database initialized.')
+    webApp = WebApp(db)
+
+    webThread = threading.Thread(target=webApp.run, daemon=True)
+    webThread.start()
+
+    asyncio.run(start_proxy(db, webApp))
