@@ -886,3 +886,8 @@ function showRepeaterResponse(result) {
     document.getElementById('repeaterResponseBody').textContent = formatBody(result.body);
 }
 ```
+
+## Claude 14/12
+
+Demande : Fais moi la page html de l'onglet Fuzzer et branche le avec mon code et mes endpoints API.
+Gardé : Modification du fichier index.html, du fichier style.css et du fichier app.js -> Fonctionnel
