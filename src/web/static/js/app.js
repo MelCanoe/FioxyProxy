@@ -2,6 +2,7 @@
 
 let allRequests = [];
 let selectedRequestId = null;
+let currentDetailData = null;
 
 
 // ===== DOM Elements =====
@@ -74,6 +75,11 @@ function formatHeaders(headersJson) {
             .map(([key, value]) => `${key}: ${value}`)
             .join('\n');
     } catch {
+        if (typeof headersJson === 'object' && headersJson !== null) {
+            return Object.entries(headersJson)
+                .map(([key, value]) => `${key}: ${value}`)
+                .join('\n');
+        }
         return headersJson || '(empty)';
     }
 }
@@ -81,13 +87,26 @@ function formatHeaders(headersJson) {
 function formatBody(body) {
     if (!body) return '(empty)';
 
-    // Try to parse and pretty-print JSON
     try {
         const parsed = JSON.parse(body);
         return JSON.stringify(parsed, null, 2);
     } catch {
         return body;
     }
+}
+
+function parseHeadersText(text) {
+    if (!text || !text.trim()) return {};
+    const headers = {};
+    text.split('\n').forEach(line => {
+        const idx = line.indexOf(':');
+        if (idx > 0) {
+            const key = line.substring(0, idx).trim();
+            const value = line.substring(idx + 1).trim();
+            if (key) headers[key] = value;
+        }
+    });
+    return headers;
 }
 
 
@@ -137,15 +156,14 @@ function escapeHtml(str) {
 async function selectRequest(requestId) {
     selectedRequestId = requestId;
 
-    // Highlight selected row
     document.querySelectorAll('#requestTableBody tr').forEach(tr => {
         tr.classList.toggle('selected', Number(tr.dataset.id) === requestId);
     });
 
-    // Fetch detail
     try {
         const response = await fetch(`/api/requests/${requestId}`);
         const data = await response.json();
+        currentDetailData = data;
         showDetail(data);
     } catch (err) {
         console.error('Error fetching request detail:', err);
@@ -156,16 +174,85 @@ function showDetail(data) {
     document.querySelector('.detail-placeholder').style.display = 'none';
     detailContent.style.display = 'block';
 
-    // Request tab
     document.getElementById('detailUrl').textContent = `${data.method} ${data.url}`;
     document.getElementById('requestHeaders').textContent = formatHeaders(data.request_headers);
     document.getElementById('requestBody').textContent = formatBody(data.request_body);
 
-    // Response tab
     const statusEl = document.getElementById('detailStatus');
     statusEl.innerHTML = `<span class="${getStatusClass(data.status_code)}">${data.status_code}</span> - ${formatDuration(data.duration)}`;
     document.getElementById('responseHeaders').textContent = formatHeaders(data.response_headers);
     document.getElementById('responseBody').textContent = formatBody(data.response_body);
+}
+
+
+// ===== Send to Repeater =====
+
+document.getElementById('sendToRepeaterBtn').addEventListener('click', () => {
+    if (!currentDetailData) return;
+
+    document.getElementById('repeaterMethod').value = currentDetailData.method;
+    document.getElementById('repeaterUrl').value = currentDetailData.url;
+    document.getElementById('repeaterHeaders').value = formatHeaders(currentDetailData.request_headers);
+    document.getElementById('repeaterBody').value = currentDetailData.request_body || '';
+
+    // Switch to Repeater tab
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelector('[data-tab="repeater"]').classList.add('active');
+    document.getElementById('tab-repeater').classList.add('active');
+});
+
+
+// ===== Repeater =====
+
+document.getElementById('repeaterSendBtn').addEventListener('click', async () => {
+    const method = document.getElementById('repeaterMethod').value;
+    const url = document.getElementById('repeaterUrl').value;
+    const headersText = document.getElementById('repeaterHeaders').value;
+    const body = document.getElementById('repeaterBody').value;
+
+    if (!url) {
+        alert('Enter a URL');
+        return;
+    }
+
+    const sendBtn = document.getElementById('repeaterSendBtn');
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Sending...';
+
+    try {
+        const headers = parseHeadersText(headersText);
+
+        const response = await fetch('/api/repeater', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ method, url, headers, body: body || null }),
+        });
+
+        const result = await response.json();
+        showRepeaterResponse(result);
+    } catch (err) {
+        console.error('Repeater error:', err);
+        alert('Error sending request: ' + err.message);
+    } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Send';
+    }
+});
+
+function showRepeaterResponse(result) {
+    document.getElementById('repeaterResponsePlaceholder').style.display = 'none';
+    document.getElementById('repeaterResponseContent').style.display = 'block';
+
+    const infoEl = document.getElementById('repeaterResponseInfo');
+    if (result.error) {
+        infoEl.innerHTML = `<span class="status-code status-5xx">Error: ${escapeHtml(result.error)}</span>`;
+    } else {
+        infoEl.innerHTML = `<span class="${getStatusClass(result.status_code)}">${result.status_code}</span> <span class="${getDurationClass(result.duration)}">${formatDuration(result.duration)}</span>`;
+    }
+
+    document.getElementById('repeaterResponseHeaders').textContent = formatHeaders(result.headers);
+    document.getElementById('repeaterResponseBody').textContent = formatBody(result.body);
 }
 
 

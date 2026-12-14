@@ -31,7 +31,7 @@ async def start_proxy(
 if __name__ == '__main__':
     db = Database()
     print('[*] Database initialized.')
-    webApp = WebApp(db)
+    webApp = WebApp(db, host='127.0.0.1', port=5000)
 
     webThread = threading.Thread(target=webApp.run, daemon=True)
     webThread.start()

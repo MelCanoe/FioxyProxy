@@ -1,7 +1,9 @@
 # ===== Imports =====
 
-from flask import Flask, render_template, jsonify
+from flask import Flask, render_template, jsonify, request
 from flask_socketio import SocketIO
+
+from repeater.engine import Repeater
 
 
 # ===== Classes =====
@@ -9,6 +11,7 @@ from flask_socketio import SocketIO
 class WebApp:
     def __init__(self, db, host: str, port: int):
         self.db = db
+        self.repeater = Repeater()
         self.host = host
         self.port = port
         self.app = Flask(__name__)
@@ -31,6 +34,17 @@ class WebApp:
             if row is None:
                 return jsonify({"error": "Not found"}), 404
             return jsonify(row)
+
+        @self.app.route("/api/repeater", methods=["POST"])
+        def repeater_send():
+            data = request.get_json()
+            result = self.repeater.send(
+                method=data.get("method", "GET"),
+                url=data["url"],
+                headers=data.get("headers"),
+                body=data.get("body")
+            )
+            return jsonify(result)
 
     def emit_new_request(self, data):
         self.socketio.emit('new_request', data)
