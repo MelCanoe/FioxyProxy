@@ -81,3 +81,7 @@ class Database:
             "SELECT * FROM requests WHERE id = ?", (requestId,)
         ).fetchone()
         return self._serialize_row(row) if row else None
+
+    def clear_all(self):
+        self.conn.execute("DELETE FROM requests")
+        self.conn.commit()

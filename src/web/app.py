@@ -105,6 +105,11 @@ class WebApp:
                 return jsonify({"status": "dropped"})
             return jsonify({"status": "failed"})
 
+        @self.app.route("/api/requests/clear", methods=["POST"])
+        def clear_requests():
+            self.db.clear_all()
+            return jsonify({"status": "cleared"})
+
     def emit_new_request(self, data):
         self.socketio.emit('new_request', data)
 
